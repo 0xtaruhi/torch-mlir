@@ -36,10 +36,10 @@ static void signShift(PatternRewriter &rewriter, Location loc, Value &arg,
   if (!isUnsignedType)
     return;
   int64_t minSI = -(1 << (numBits - 1));
-  Value minSIValue = arith::ConstantIntOp::create(
-      rewriter, loc, minSI, cast<mlir::IntegerType>(zp.getType()).getWidth());
+  Value minSIValue = rewriter.create<arith::ConstantIntOp>(
+      loc, minSI, cast<mlir::IntegerType>(zp.getType()).getWidth());
   zp = arith::AddIOp::create(rewriter, loc, zp, minSIValue);
-  minSIValue = arith::ConstantIntOp::create(rewriter, loc, minSI, numBits);
+  minSIValue = rewriter.create<arith::ConstantIntOp>(loc, minSI, numBits);
   arg = torch_to_linalg::createElementwiseLinalgGeneric(
       rewriter, loc, ValueRange{arg},
       cast<TensorType>(arg.getType()).getElementType(),
@@ -1060,7 +1060,7 @@ public:
         // output dimension needs to consider the number of groups.
         std::iter_swap(weightInitDims.begin() + 1, weightInitDims.begin() + 2);
         auto numGroupsVal =
-            mlir::arith::ConstantIndexOp::create(rewriter, loc, numGroups);
+            rewriter.create<mlir::arith::ConstantIndexOp>(loc, numGroups);
         outDims[1] = rewriter.createOrFold<mlir::arith::MulIOp>(
             loc, weightInitDims[1], numGroupsVal);
       } else {
@@ -1853,7 +1853,7 @@ public:
             Type type, int64_t dim,
             SmallVector<ReassociationIndices> &indices) {
           Value groups =
-              mlir::arith::ConstantIndexOp::create(rewriter, loc, numGroups);
+              rewriter.create<mlir::arith::ConstantIndexOp>(loc, numGroups);
 
           SmallVector<Value> expandedSizes;
           for (auto i = 0; i < static_cast<int64_t>(sizes.size()); i++) {

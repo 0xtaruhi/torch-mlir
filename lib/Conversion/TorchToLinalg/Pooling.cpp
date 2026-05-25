@@ -240,7 +240,7 @@ static Value createMaxUnpoolOp(Operation *op, int64_t poolingDimensionality,
     int64_t pad = padding[i - NC];
 
     outSizePadded.emplace_back(
-        arith::ConstantIndexOp::create(rewriter, loc, size + pad));
+        rewriter.create<arith::ConstantIndexOp>(loc, size + pad));
   }
 
   // In case if input tensor size is not divisible by stride
@@ -315,7 +315,7 @@ static Value createMaxUnpoolOp(Operation *op, int64_t poolingDimensionality,
       // extract_slice.
       int64_t pad = padding[i - NC];
       if (pad != 0) {
-        Value padVal = arith::ConstantIndexOp::create(b, loc, pad);
+        Value padVal = b.create<arith::ConstantIndexOp>(loc, pad);
         idx = arith::SubIOp::create(b, loc, idx, padVal);
       }
 
@@ -323,7 +323,7 @@ static Value createMaxUnpoolOp(Operation *op, int64_t poolingDimensionality,
         ret = idx;
       } else {
         Value size =
-            arith::ConstantIndexOp::create(b, loc, resType.getShape()[i]);
+            b.create<arith::ConstantIndexOp>(loc, resType.getShape()[i]);
         ret = arith::MulIOp::create(b, loc, ret, size);
         ret = arith::AddIOp::create(b, loc, ret, idx);
       }
@@ -1683,7 +1683,7 @@ public:
     for (unsigned i = 0; i < rank - nonSpatial; i++) {
       iteratorTypes.push_back(utils::IteratorType::reduction);
     }
-    Value indexOne = arith::ConstantIndexOp::create(rewriter, loc, 1);
+    Value indexOne = rewriter.create<arith::ConstantIndexOp>(loc, 1);
 
     bool failedCustomization = false;
     // adaptive pooling generic op

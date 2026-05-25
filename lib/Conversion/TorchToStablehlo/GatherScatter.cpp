@@ -161,8 +161,8 @@ LogicalResult prepareArgumentsForSlicingOp(OpTy op, OpAdaptor adaptor,
   auto input = adaptor.getSelf();
   RankedTensorType inputType = cast<RankedTensorType>(input.getType());
 
-  Value zero = arith::ConstantIndexOp::create(rewriter, loc, 0);
-  Value one = arith::ConstantIndexOp::create(rewriter, loc, 1);
+  Value zero = rewriter.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = rewriter.create<arith::ConstantIndexOp>(loc, 1);
 
   int64_t dim;
   if (!matchPattern(op.getDim(), m_TorchConstantInt(&dim)))
@@ -201,7 +201,7 @@ LogicalResult prepareArgumentsForSlicingOp(OpTy op, OpAdaptor adaptor,
   Value endSgeStart = arith::CmpIOp::create(
       rewriter, loc, arith::CmpIPredicate::sge, end, start);
   end = arith::SelectOp::create(rewriter, loc, endSgeStart, end, start);
-  Value stepIndex = arith::ConstantIndexOp::create(rewriter, loc, step);
+  Value stepIndex = rewriter.create<arith::ConstantIndexOp>(loc, step);
 
   // Slice logic: resultSize = floordiv(end - start + step - 1,  step)
   resultShape = getTensorSizes(rewriter, loc, input);

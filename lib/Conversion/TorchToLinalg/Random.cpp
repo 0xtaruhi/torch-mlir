@@ -249,8 +249,8 @@ public:
                                               rewriter.getI64IntegerAttr(0));
     Value cstOne = arith::ConstantOp::create(rewriter, loc, i64Ty,
                                              rewriter.getI64IntegerAttr(1));
-    Value zeroIndex = arith::ConstantIndexOp::create(rewriter, loc, 0);
-    Value oneIndex = arith::ConstantIndexOp::create(rewriter, loc, 1);
+    Value zeroIndex = rewriter.create<arith::ConstantIndexOp>(loc, 0);
+    Value oneIndex = rewriter.create<arith::ConstantIndexOp>(loc, 1);
     Value numSamplesIndex =
         arith::IndexCastOp::create(rewriter, loc, indexTy, numSamples);
 

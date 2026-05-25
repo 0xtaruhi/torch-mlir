@@ -98,7 +98,7 @@ convertTorchScatterIndexAndSrcToTMScatterIndexAndSrc(PatternRewriter &rewriter,
   Value indexSize = getTensorSize(rewriter, loc, indices);
   indexSize = castIntToIndex(rewriter, loc, indexSize);
   SmallVector<Value> indexShape = getTensorSizes(rewriter, loc, indices);
-  Value cstOne = arith::ConstantIndexOp::create(rewriter, loc, 1);
+  Value cstOne = rewriter.create<arith::ConstantIndexOp>(loc, 1);
 
   // We flatten the `src` values from (i, j, k, ...) -> (i * j * k * ...)
   SmallVector<Value> indSliceShape({indexSize, cstOne});
@@ -174,13 +174,13 @@ convertTorchScatterIndexAndSrcToTMScatterIndexAndSrc(PatternRewriter &rewriter,
   // new `src` tensor is the last tensor returned from the linalg::Generic
   // operation.
   SmallVector<Value> offsets = {
-      arith::ConstantIndexOp::create(rewriter, loc, 0),
-      arith::ConstantIndexOp::create(rewriter, loc, 0)};
+      rewriter.create<arith::ConstantIndexOp>(loc, 0),
+      rewriter.create<arith::ConstantIndexOp>(loc, 0)};
   SmallVector<Value> strides = {
-      arith::ConstantIndexOp::create(rewriter, loc, 1),
-      arith::ConstantIndexOp::create(rewriter, loc, 1)};
+      rewriter.create<arith::ConstantIndexOp>(loc, 1),
+      rewriter.create<arith::ConstantIndexOp>(loc, 1)};
   Value indicesRank =
-      arith::ConstantIndexOp::create(rewriter, loc, indexType.getRank());
+      rewriter.create<arith::ConstantIndexOp>(loc, indexType.getRank());
   Value flattenedIndices = createZeroInitTensor(
       rewriter, loc, SmallVector<Value>({indexSize, indicesRank}),
       indexType.getElementType());
@@ -579,8 +579,8 @@ public:
 
     Value constantZero = arith::ConstantOp::create(
         rewriter, loc, rewriter.getZeroAttr(resultElemType));
-    Value constantOne = arith::ConstantIntOp::create(
-        rewriter, loc, 1, resultElemType.getIntOrFloatBitWidth());
+    Value constantOne = rewriter.create<arith::ConstantIntOp>(
+        loc, 1, resultElemType.getIntOrFloatBitWidth());
 
     // Bincount size = max(max(input) + 1, minlength)
     Value maxInputPlusOne =
@@ -1124,7 +1124,7 @@ public:
     Value wIn = inputShape[tensorOperandRank - 1];
     SmallVector<Value> cstValues;
     for (int64_t i = 0; i < tensorOperandRank; i++)
-      cstValues.push_back(arith::ConstantIndexOp::create(rewriter, loc, i));
+      cstValues.push_back(rewriter.create<arith::ConstantIndexOp>(loc, i));
 
     Value updatedIndices =
         linalg::GenericOp::create(

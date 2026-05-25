@@ -37,7 +37,7 @@ static Value extractSlice(ConversionPatternRewriter &rewriter, Location loc,
   SmallVector<OpFoldResult> offsets(inputRank, rewriter.getIndexAttr(0));
   if (sliceLoc == END) {
     Value dimSize = inputShape[dimension];
-    Value one = arith::ConstantIndexOp::create(rewriter, loc, 1);
+    Value one = rewriter.create<arith::ConstantIndexOp>(loc, 1);
     Value endIdx = arith::SubIOp::create(rewriter, loc, dimSize, one);
     offsets[dimension] = getAsOpFoldResult(endIdx);
   }

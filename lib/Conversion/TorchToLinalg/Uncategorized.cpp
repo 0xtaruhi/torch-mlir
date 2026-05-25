@@ -2517,7 +2517,7 @@ public:
     Location loc = op->getLoc();
     Type int64type = rewriter.getI64Type();
     Type floatType = rewriter.getF32Type();
-    Value oneIndex = arith::ConstantIndexOp::create(rewriter, loc, 1);
+    Value oneIndex = rewriter.create<arith::ConstantIndexOp>(loc, 1);
     Value zeroFloat = arith::ConstantOp::create(
         rewriter, loc, rewriter.getFloatAttr(floatType, 0.0));
     Value oneFloat = arith::ConstantOp::create(
@@ -3299,8 +3299,8 @@ public:
     unsigned inputRank = inputType.getRank();
     auto elemTy = inputType.getElementType();
     bool isBatched = (inputRank == 3);
-    Value cstZero = arith::ConstantIndexOp::create(rewriter, loc, 0);
-    Value cstOne = arith::ConstantIndexOp::create(rewriter, loc, 1);
+    Value cstZero = rewriter.create<arith::ConstantIndexOp>(loc, 0);
+    Value cstOne = rewriter.create<arith::ConstantIndexOp>(loc, 1);
     Value cstZeroF = getConstant(rewriter, loc, 0, elemTy);
     // get some shapes
     SmallVector<int64_t> inputShape(inputType.getShape());

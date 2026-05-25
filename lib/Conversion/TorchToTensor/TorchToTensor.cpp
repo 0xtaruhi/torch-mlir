@@ -43,7 +43,7 @@ public:
     if (operandTy.getNumElements() != 1)
       return rewriter.notifyMatchFailure(op, "expected only one item");
 
-    auto zeroIdx = arith::ConstantIndexOp::create(rewriter, op.getLoc(), 0);
+    auto zeroIdx = rewriter.create<arith::ConstantIndexOp>(op.getLoc(), 0);
     auto rank = operandTy.getRank();
     llvm::SmallVector<Value> indices(rank, zeroIdx);
 

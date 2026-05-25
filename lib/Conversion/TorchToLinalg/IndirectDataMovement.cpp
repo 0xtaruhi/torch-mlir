@@ -379,7 +379,7 @@ public:
     // offset2 tensor, this should be an empty tensor for the sum mode
     SmallVector<Value> offsetResultSize;
     Type offsetElemTy = offsetsTy.getElementType();
-    Value zeroDim = arith::ConstantIndexOp::create(rewriter, loc, /*value=*/0);
+    Value zeroDim = rewriter.create<arith::ConstantIndexOp>(loc, /*value=*/0);
     offsetResultSize.push_back(zeroDim);
     Value offsetResult = tensor::EmptyOp::create(
         rewriter, loc, getAsOpFoldResult(offsetResultSize), offsetElemTy);
@@ -885,7 +885,7 @@ static Value getGradOutputValue(OpBuilder &builder, Location loc,
                                 Value kernelIndexH, Value kernelIndexW,
                                 SmallVector<Value> &gradOutputSizeIndexValues,
                                 SmallVector<Value, 2> &scaleFactorsIntValues) {
-  Value constantOne = arith::ConstantIndexOp::create(builder, loc, 1);
+  Value constantOne = builder.create<arith::ConstantIndexOp>(loc, 1);
 
   Value outputIndexH = arith::MulIOp::create(
       builder, loc, inputIndexH,

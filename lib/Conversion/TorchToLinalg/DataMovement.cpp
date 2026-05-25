@@ -48,9 +48,9 @@ LogicalResult prepareArgumentsForSlicingOp(OpTy op, OpAdaptor adaptor,
   auto input = adaptor.getSelf();
   RankedTensorType inputType = cast<RankedTensorType>(input.getType());
 
-  Value zero = arith::ConstantIndexOp::create(rewriter, loc, 0);
-  Value one = arith::ConstantIndexOp::create(rewriter, loc, 1);
-  Value negone = arith::ConstantIndexOp::create(rewriter, loc, -1);
+  Value zero = rewriter.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = rewriter.create<arith::ConstantIndexOp>(loc, 1);
+  Value negone = rewriter.create<arith::ConstantIndexOp>(loc, -1);
 
   if (!matchPattern(op.getDim(), m_TorchConstantInt(&dim)))
     return op->emitError("unimplemented: dim is not constant");
@@ -407,9 +407,8 @@ public:
 
     auto verifyPadding = [&](int64_t padArgument, int64_t dim,
                              StringRef errorMessage) {
-      auto padValue =
-          arith::ConstantIndexOp::create(rewriter, loc, padArgument);
-      Value index = arith::ConstantIndexOp::create(rewriter, loc, dim);
+      auto padValue = rewriter.create<arith::ConstantIndexOp>(loc, padArgument);
+      Value index = rewriter.create<arith::ConstantIndexOp>(loc, dim);
       Value shapeDim = tensor::DimOp::create(rewriter, loc, input, index);
       Value cmpPred = arith::CmpIOp::create(
           rewriter, loc, arith::CmpIPredicate::sle, padValue, shapeDim);
@@ -1431,7 +1430,7 @@ public:
     auto selfTy = cast<RankedTensorType>(self.getType());
     Value totalSize = one;
     for (int i = 0, s = selfTy.getRank(); i < s; ++i) {
-      Value index = arith::ConstantIndexOp::create(b, i);
+      Value index = b.create<arith::ConstantIndexOp>(i);
       Value dim = tensor::DimOp::create(b, self, index);
       dim = arith::IndexCastOp::create(b, sizeTy, dim);
       totalSize = arith::MulIOp::create(b, totalSize, dim);
@@ -1579,7 +1578,7 @@ public:
       // Multiply the self tensor sizes.
       Value selfProduct = one;
       for (int i = 0, e = selfTy.getRank(); i < e; ++i) {
-        Value index = arith::ConstantIndexOp::create(rewriter, loc, i);
+        Value index = rewriter.create<arith::ConstantIndexOp>(loc, i);
         Value dim = tensor::DimOp::create(rewriter, loc, self, index);
         dim = arith::IndexCastOp::create(rewriter, loc, sizeTy, dim);
         selfProduct = arith::MulIOp::create(rewriter, loc, selfProduct, dim);
@@ -1873,8 +1872,8 @@ public:
 
     Value flippedInput = torch_to_linalg::flipTensor(rewriter, loc, input,
                                                      SmallVector<int64_t>{dim});
-    Value cstDim = arith::ConstantIndexOp::create(rewriter, loc, dim);
-    Value zero = arith::ConstantIndexOp::create(rewriter, loc, 0);
+    Value cstDim = rewriter.create<arith::ConstantIndexOp>(loc, dim);
+    Value zero = rewriter.create<arith::ConstantIndexOp>(loc, 0);
     Value isNegativeStride = arith::CmpIOp::create(
         rewriter, loc, arith::CmpIPredicate::slt, strides[dim], zero);
     strides[dim] = math::AbsIOp::create(rewriter, loc, strides[dim]);
@@ -2364,9 +2363,9 @@ public:
     // compute the length of the diagonal with possible offset
     // if the offset is very large or very small, diagSize=0 and an empty tensor
     // is returned
-    Value indexZero = arith::ConstantIndexOp::create(rewriter, loc, 0);
-    Value indexMinusOne = arith::ConstantIndexOp::create(rewriter, loc, -1);
-    Value indexOffset = arith::ConstantIndexOp::create(rewriter, loc, offset);
+    Value indexZero = rewriter.create<arith::ConstantIndexOp>(loc, 0);
+    Value indexMinusOne = rewriter.create<arith::ConstantIndexOp>(loc, -1);
+    Value indexOffset = rewriter.create<arith::ConstantIndexOp>(loc, offset);
     Value offsetIsNegative = arith::CmpIOp::create(
         rewriter, loc, arith::CmpIPredicate::sle, indexOffset, indexZero);
     Value sizeForNegativeOffset = arith::MaxSIOp::create(
@@ -2462,7 +2461,7 @@ class ConvertAtenDiagEmbedOp : public OpConversionPattern<AtenDiagEmbedOp> {
     auto resultRank = inputRank + 1;
 
     // regardless of offset sign, output tensor is same
-    Value constOffset = arith::ConstantIndexOp::create(b, loc, offset);
+    Value constOffset = b.create<arith::ConstantIndexOp>(loc, offset);
     Value absOffset = math::AbsIOp::create(b, loc, constOffset);
 
     // diagonal size is determined by last input dimension
@@ -2562,14 +2561,14 @@ public:
               Value dim2IdxAdjusted;
               if (offset < 0) {
                 Value absOffset =
-                    arith::ConstantIndexOp::create(b, loc, -offset);
+                    b.create<arith::ConstantIndexOp>(loc, -offset);
                 dim1IdxAdjusted = dim1Index;
                 dim2IdxAdjusted =
                     arith::AddIOp::create(b, loc, dim2Index, absOffset);
                 inputIndices.push_back(linalg::IndexOp::create(b, loc, dim2));
               } else {
                 Value constOffset =
-                    arith::ConstantIndexOp::create(b, loc, offset);
+                    b.create<arith::ConstantIndexOp>(loc, offset);
                 dim1IdxAdjusted =
                     arith::AddIOp::create(b, loc, dim1Index, constOffset);
                 dim2IdxAdjusted = dim2Index;
@@ -2660,7 +2659,7 @@ public:
 
     Value dimSize = tensor::DimOp::create(rewriter, loc, self, dimension);
 
-    Value sizeValue = arith::ConstantIndexOp::create(rewriter, loc, size);
+    Value sizeValue = rewriter.create<arith::ConstantIndexOp>(loc, size);
     Value sizeCheck = arith::CmpIOp::create(
         rewriter, loc, arith::CmpIPredicate::ule, sizeValue, dimSize);
     cf::AssertOp::create(
@@ -2744,12 +2743,12 @@ private:
     if (shapeDim == ShapedType::kDynamic) {
       Value numBlocksSubOp = arith::SubIOp::create(
           rewriter, loc, dimSize,
-          arith::ConstantIndexOp::create(rewriter, loc, size));
+          rewriter.create<arith::ConstantIndexOp>(loc, size));
       Value numBlocksDivOp = arith::DivUIOp::create(
           rewriter, loc, numBlocksSubOp,
-          arith::ConstantIndexOp::create(rewriter, loc, step));
+          rewriter.create<arith::ConstantIndexOp>(loc, step));
       Value numBlocks = arith::AddIOp::create(
-          rewriter, loc, arith::ConstantIndexOp::create(rewriter, loc, 1),
+          rewriter, loc, rewriter.create<arith::ConstantIndexOp>(loc, 1),
           numBlocksDivOp);
       return OpFoldResult(numBlocks);
     }

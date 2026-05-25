@@ -529,9 +529,9 @@ FailureOr<Value> squeezeTensor(PatternRewriter &rewriter, Operation *op,
 
   // assert dynamic squeeze dim size == 1
   if (inputType.isDynamicDim(dim)) {
-    Value cstDim = arith::ConstantIndexOp::create(rewriter, loc, dim);
+    Value cstDim = rewriter.create<arith::ConstantIndexOp>(loc, dim);
     Value dimVal = tensor::DimOp::create(rewriter, loc, input, cstDim);
-    Value cstOne = arith::ConstantIndexOp::create(rewriter, loc, 1);
+    Value cstOne = rewriter.create<arith::ConstantIndexOp>(loc, 1);
     Value cmp = arith::CmpIOp::create(rewriter, loc, arith::CmpIPredicate::eq,
                                       dimVal, cstOne);
     cf::AssertOp::create(

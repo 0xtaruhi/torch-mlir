@@ -217,7 +217,7 @@ Value torch_to_linalg::createReductionLinalgGeneric(
   // If `opInfo.keepDim` is true, the rank of the output tensor
   // is kept the same as the rank of the input tensor, and the
   // reduced dimensions are set to have size 1.
-  auto c1 = arith::ConstantIndexOp::create(b, loc, /*value=*/1);
+  auto c1 = b.create<arith::ConstantIndexOp>(loc, /*value=*/1);
   SmallVector<Value> resultShape;
   for (int64_t i = 0; i < inputType.getRank(); i++) {
     auto currentDimSize =
@@ -299,7 +299,7 @@ Value torch_to_linalg::createElementwiseLinalgGeneric(
 
   // Initialize the resultShape to all 1's, as a fallback in case
   // all sizes along that result dimension are statically 1.
-  auto c1 = arith::ConstantIndexOp::create(b, loc, /*value=*/1);
+  auto c1 = b.create<arith::ConstantIndexOp>(loc, /*value=*/1);
   SmallVector<Value> resultShape(resultRank, c1);
 
   // Record whether or not all corresponding input dims are statically 1.

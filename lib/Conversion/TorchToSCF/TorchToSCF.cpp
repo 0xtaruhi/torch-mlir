@@ -227,8 +227,8 @@ public:
     // Calculate the lower bound, upper bound and step indices. Currently only
     // lower-bound = 0 and step = 1 is supported.
     Location loc = op.getLoc();
-    Value lowerBoundIndex = arith::ConstantIndexOp::create(rewriter, loc, 0);
-    Value stepIndex = arith::ConstantIndexOp::create(rewriter, loc, 1);
+    Value lowerBoundIndex = rewriter.create<arith::ConstantIndexOp>(loc, 0);
+    Value stepIndex = rewriter.create<arith::ConstantIndexOp>(loc, 1);
     Value upperBoundIndex = arith::IndexCastOp::create(
         rewriter, loc, rewriter.getIndexType(), adaptor.getMaxTripCount());
     auto scfForOp =

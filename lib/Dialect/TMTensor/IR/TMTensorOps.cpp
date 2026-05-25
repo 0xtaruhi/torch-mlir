@@ -160,8 +160,8 @@ static void matmul(OpBuilder &b, Location loc, Value lhs, ValueRange lhsSizes,
                    Value rhs, ValueRange rhsSizes, Value output,
                    ValueRange outputSizes, bool transposed = false) {
   auto elementType = cast<MemRefType>(lhs.getType()).getElementType();
-  Value one = arith::ConstantIndexOp::create(b, loc, 1);
-  Value zero = arith::ConstantIndexOp::create(b, loc, 0);
+  Value one = b.create<arith::ConstantIndexOp>(loc, 1);
+  Value zero = b.create<arith::ConstantIndexOp>(loc, 0);
   auto rank = outputSizes.size();
   Value reductionDimSize = lhsSizes[lhsSizes.size() - 1];
 
@@ -266,8 +266,8 @@ LogicalResult AttentionOp::generateScalarImplementation(OpBuilder &b,
                                        queryDynSizes[queryRank - 1])));
 
   // weight = (weight - max(weight)) / math.sqrt(querySizes[-1])
-  Value one = arith::ConstantIndexOp::create(b, loc, 1);
-  Value zero = arith::ConstantIndexOp::create(b, loc, 0);
+  Value one = b.create<arith::ConstantIndexOp>(loc, 1);
+  Value zero = b.create<arith::ConstantIndexOp>(loc, 0);
   scf::ParallelOp::create(
       b, loc, SmallVector<Value>(weightRank, zero), weightDynSizes,
       SmallVector<Value>(weightRank, one),
@@ -464,8 +464,8 @@ SmallVector<Range> ScanOp::getIterationDomain(OpBuilder &builder) {
   int64_t operandRank = getOperandRank();
   SmallVector<Range> loopBounds(operandRank);
   Location loc = getLoc();
-  Value zero = arith::ConstantIndexOp::create(builder, loc, 0);
-  Value one = arith::ConstantIndexOp::create(builder, loc, 1);
+  Value zero = builder.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = builder.create<arith::ConstantIndexOp>(loc, 1);
   Value source = input();
   for (auto dim : llvm::seq<int64_t>(0, operandRank)) {
     loopBounds[dim].offset = zero;
@@ -508,8 +508,8 @@ LogicalResult ScanOp::generateScalarImplementation(OpBuilder &b, Location loc,
                                                    ValueRange ivs) {
   SmallVector<Value> indices, scanBlkArgs;
   indices.append(ivs.begin(), ivs.end());
-  Value zero = arith::ConstantIndexOp::create(b, loc, 0);
-  Value one = arith::ConstantIndexOp::create(b, loc, 1);
+  Value zero = b.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = b.create<arith::ConstantIndexOp>(loc, 1);
   uint64_t scanDim = getDimension();
   Value cond = arith::CmpIOp::create(b, loc, arith::CmpIPredicate::eq,
                                      indices[scanDim], zero);
@@ -770,8 +770,8 @@ bool ScatterOp::payloadUsesValueFromOperand(OpOperand *opOperand) {
 
 SmallVector<Range> ScatterOp::getIterationDomain(OpBuilder &builder) {
   Location loc = getLoc();
-  Value zero = arith::ConstantIndexOp::create(builder, loc, 0);
-  Value one = arith::ConstantIndexOp::create(builder, loc, 1);
+  Value zero = builder.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = builder.create<arith::ConstantIndexOp>(loc, 1);
   SmallVector<Range> ranges;
   for (auto dim : llvm::seq<int64_t>(0, getUpdateType().getRank())) {
     Value ub = getDimValue(builder, loc, updates(), dim);
@@ -802,7 +802,7 @@ LogicalResult ScatterOp::generateScalarImplementation(OpBuilder &b,
 
   ArrayRef<int64_t> dimMap = getDimensionMap();
   for (auto i : llvm::seq<unsigned>(0, indexDepth)) {
-    loadIndices.back() = arith::ConstantIndexOp::create(b, loc, i);
+    loadIndices.back() = b.create<arith::ConstantIndexOp>(loc, i);
     Value idx = memref::LoadOp::create(b, loc, indices(), loadIndices);
     Value ret = arith::IndexCastOp::create(b, loc, b.getIndexType(), idx);
 
@@ -902,8 +902,8 @@ SmallVector<Range> SortOp::getIterationDomain(OpBuilder &builder) {
   int64_t operandRank = getOperandRank();
   SmallVector<Range> loopBounds(operandRank);
   Location loc = getLoc();
-  Value zero = arith::ConstantIndexOp::create(builder, loc, 0);
-  Value one = arith::ConstantIndexOp::create(builder, loc, 1);
+  Value zero = builder.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = builder.create<arith::ConstantIndexOp>(loc, 1);
   Value source = operand(0);
   for (auto dim : llvm::seq<int64_t>(0, operandRank)) {
     loopBounds[dim].offset = zero;
@@ -919,14 +919,14 @@ LogicalResult SortOp::generateScalarImplementation(OpBuilder &b, Location loc,
   SmallVector<Value> indices, sortBlkArgs;
   indices.append(ivs.begin(), ivs.end());
   // Bubble sort innermost loop.
-  Value zero = arith::ConstantIndexOp::create(b, loc, 0);
-  Value one = arith::ConstantIndexOp::create(b, loc, 1);
+  Value zero = b.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = b.create<arith::ConstantIndexOp>(loc, 1);
   Value ub;
   if (getOperandType(0).isDynamicDim(sortDim)) {
     ub = memref::DimOp::create(b, loc, operand(0), sortDim);
   } else {
-    ub = arith::ConstantIndexOp::create(b, loc,
-                                        getOperandType(0).getDimSize(sortDim));
+    ub = b.create<arith::ConstantIndexOp>(
+        loc, getOperandType(0).getDimSize(sortDim));
   }
   ub = arith::SubIOp::create(b, loc, ub, one);
   auto scfFor = scf::ForOp::create(
@@ -1089,8 +1089,8 @@ SmallVector<Range> TopkOp::getIterationDomain(OpBuilder &builder) {
   int64_t operandRank = getInputRank();
   SmallVector<Range> loopBounds(operandRank);
   Location loc = getLoc();
-  Value zero = arith::ConstantIndexOp::create(builder, loc, 0);
-  Value one = arith::ConstantIndexOp::create(builder, loc, 1);
+  Value zero = builder.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = builder.create<arith::ConstantIndexOp>(loc, 1);
   Value source = values();
   for (auto dim : llvm::enumerate(getInputType().getShape())) {
     loopBounds[dim.index()].offset = zero;
@@ -1104,8 +1104,8 @@ SmallVector<Range> TopkOp::getIterationDomain(OpBuilder &builder) {
 LogicalResult TopkOp::generateScalarImplementation(OpBuilder &b, Location loc,
                                                    ValueRange ivs) {
   uint64_t kDim = getDimension();
-  Value zero = arith::ConstantIndexOp::create(b, loc, 0);
-  Value one = arith::ConstantIndexOp::create(b, loc, 1);
+  Value zero = b.create<arith::ConstantIndexOp>(loc, 0);
+  Value one = b.create<arith::ConstantIndexOp>(loc, 1);
   Value initialValue = memref::LoadOp::create(b, loc, values(), ivs);
 
   // If the indices tensor is not provided, the value index is derived from the

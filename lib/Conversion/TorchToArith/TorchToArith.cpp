@@ -102,8 +102,8 @@ public:
     Value a = adaptor.getA();
     rewriter.replaceOpWithNewOp<arith::SubIOp>(
         op,
-        arith::ConstantIntOp::create(rewriter, op.getLoc(), /*value=*/0,
-                                     /*bitwidth=*/64),
+        rewriter.create<arith::ConstantIntOp>(op.getLoc(), /*value=*/0,
+                                              /*bitwidth=*/64),
         a);
     return success();
   }

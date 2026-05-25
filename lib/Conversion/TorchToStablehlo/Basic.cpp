@@ -722,7 +722,7 @@ LogicalResult ConvertAtenOp<AtenSizeIntOp>::matchAndRewrite(
     dimInt = toPositiveDim(dimInt, selfType.getRank());
     if (!isValidDim(dimInt, selfType.getRank()))
       return rewriter.notifyMatchFailure(op, "dim is statically invalid");
-    dim = arith::ConstantIndexOp::create(rewriter, op.getLoc(), dimInt);
+    dim = rewriter.create<arith::ConstantIndexOp>(op.getLoc(), dimInt);
   } else {
     Value inputRank = arith::ConstantOp::create(
         rewriter, op.getLoc(), rewriter.getI64IntegerAttr(selfType.getRank()));
