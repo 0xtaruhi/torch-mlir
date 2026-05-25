@@ -70,6 +70,7 @@ declare_mlir_python_sources(TorchMLIRSiteInitialize
 declare_mlir_python_extension(TorchMLIRPythonExtensions.Main
   MODULE_NAME _torchMlir
   ADD_TO_PARENT TorchMLIRPythonExtensions
+  PYTHON_BINDINGS_LIBRARY nanobind
   SOURCES
     TorchMLIRModule.cpp
   EMBED_CAPI_LINK_LIBS
